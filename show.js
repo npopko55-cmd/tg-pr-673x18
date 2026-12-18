@@ -96,63 +96,61 @@ video.onloadedmetadata=video.ontimeupdate=()=>{
 seek.oninput=()=>{if(video.duration)video.currentTime=+seek.value}
 $('#expand').onclick=()=>document.fullscreenElement?document.exitFullscreen():$('.slate').requestFullscreen?.()??video.webkitEnterFullscreen?.()
 $('#mute').onclick=()=>{video.muted=!video.muted;$('#mute').textContent=video.muted?'×':'♫';$('#mute').ariaLabel=video.muted?'Включить звук':'Без звука'}
-const benefits=['Мягко размяться и взбодриться после долгих посиделок','Время для себя после поздних вечеров','Как выбрать и наклеить тейпы, подборка патчей под глаза для утра с отёками','Ягодные, фруктовые, согревающие и освежающие']
-const contents=all('.contents button'),kit=$('.unpack'),opener=$('#open')
-function unpack(i){
- effect(750+170*i)
- kit.classList.toggle('unsealed',i>=0);opener.ariaExpanded=String(i>=0)
- contents.forEach((b,k)=>b.ariaPressed=String(i===k))
- $('.halo').style.setProperty('--pos',(i%2?119:0)+'% '+(i>1?114:0)+'%')
- $('#benefit').textContent=benefits[i]||''
+for(const garland of all('.festoon')){
+ for(let i=0;i<32;i++){
+  const lamp=document.createElement('i')
+  lamp.style.cssText='left:'+i*100/31+'%;top:'+(Math.sin(i*.64)*28+42)+'%;rotate:'+Math.sin(i*2)*22+'deg'
+  garland.append(lamp)
+ }
 }
-opener.onclick=()=>unpack(kit.classList.contains('unsealed')?-1:0)
-contents.forEach((b,i)=>b.onclick=()=>unpack(i))
-$('.case').onclick=e=>{
- if(e.target.closest('button'))return
- if(!kit.classList.contains('unsealed'))return unpack(0)
- const r=$('.case').getBoundingClientRect()
- unpack((e.clientX>r.left+r.width*.5?1:0)+(e.clientY>r.top+r.height*.5?2:0))
+const course=$('.course'),caseBox=$('.unpack'),opener=$('#open'),cards=all('.deck article')
+let stepSize,firstStep,active=-2
+function goCard(i){jump(firstStep+stepSize*(i+1))}
+const dots=cards.map((card,i)=>{
+ const b=document.createElement('button')
+ b.textContent='0'+(i+1)
+ b.ariaLabel=card.querySelector('h4').textContent
+ b.onclick=()=>goCard(i)
+ $('.contents').append(b)
+ return b
+})
+function unpack(){
+ const index=Math.max(-1,Math.min(3,Math.floor((scrollY-firstStep)/stepSize+.45)-1))
+ if(index===active)return
+ active=index
+ caseBox.classList.toggle('unsealed',index>=0)
+ opener.inert=index>=0
+ cards.forEach((card,i)=>{
+  card.classList.toggle('current',i===index)
+  card.classList.toggle('past',i<index)
+  card.ariaHidden=String(i!==index)
+  dots[i].ariaPressed=String(i===index)
+ })
 }
-const periods=all('.periods button'),receipt=$('.receipt')
-let selected=0
+function measureKit(){
+ firstStep=course.getBoundingClientRect().top+scrollY
+ stepSize=(course.offsetHeight-$('#kit').offsetHeight)/4.5
+ unpack()
+}
+opener.onclick=()=>goCard(0)
+measureKit()
+new ResizeObserver(measureKit).observe(document.body)
+addEventListener('resize',measureKit)
+addEventListener('scroll',unpack,{passive:true})
+const periods=all('.opt input'),receipt=$('.receipt')
 function printPass(i,init=false){
- selected=i
- periods.forEach((b,k)=>b.ariaPressed=String(k===i))
- $('#term').textContent=periods[i].firstChild.textContent
- $('output').textContent=periods[i].lastChild.textContent
- $('#buy').textContent=i===4?'Хочу на интенсив бесплатно':'Купить'
+ const option=periods[i].closest('label')
+ $('#term').textContent=option.querySelector('b').textContent.split(' +')[0]
+ $('output').textContent=option.querySelector('.opt__p').textContent
  if(init||reduce)return
  audio()
  for(let n=0;n<9;n++)ring(ctx.currentTime+n*.056,290+(n%3)*63,.038,.045)
  receipt.getAnimations().forEach(a=>a.cancel())
  receipt.animate([{transform:'translateY(-98%)'},{transform:'translateY(-47%)',offset:.46},{transform:'translateY(-48%)',offset:.59},{transform:'translateY(0)'}],{duration:570,easing:'ease-out'})
 }
-periods.forEach((b,i)=>b.onclick=()=>{printPass(i);const r=receipt.getBoundingClientRect();if(r.bottom>innerHeight||r.top<0)$('.till').scrollIntoView({behavior:reduce?'auto':'smooth',block:'center'})})
-printPass(0,true)
-$('#buy').onclick=()=>{$('dialog h3').textContent=$('#term').textContent+' · '+$('output').textContent;$('dialog').showModal()}
+periods.forEach((b,i)=>b.onchange=()=>printPass(i))
+printPass(periods.findIndex(b=>b.checked),true)
+function preview(message){$('dialog h3').textContent=message;$('dialog').showModal()}
+$('#buy').onclick=()=>preview($('#term').textContent+' · '+$('output').textContent)
+$('#member').onclick=()=>preview($('.tar__l p').textContent)
 $('#close').onclick=()=>$('dialog').close()
-let partyFrame
-function celebrate(){
- audio();if(!reduce)rustle()
- for(let j=0;j<5;j++)ring(ctx.currentTime+.1*j,[523,659,784,1047,1318][j],.055,.56)
- const cv=$('#shower'),g=cv.getContext('2d'),W=cv.width=cv.clientWidth,H=cv.height=cv.clientHeight
- cancelAnimationFrame(partyFrame)
- if(!reduce)all('.cannon').forEach(el=>el.animate([{translate:'0 0'},{translate:'0 48px',offset:.21},{translate:'0 0'}],{duration:560}))
- const particles=Array.from({length:W<600?140:330},(_,i)=>({x:i%2?1:0,y:.66+rand()*.1,v:.13+rand()*.74,dy:1.13+rand()*1.23,r:3+rand()*10,t:rand()*11}))
- const begin=performance.now()
- function shower(now){
-  const t=(now-begin)/1350
-  g.clearRect(0,0,W,H)
-  if(t>2.5)return
-  for(const [i,piece] of particles.entries()){
-   const p=piece
-   g.save();g.fillStyle=['#ffbe02','#fdf5db','#00bdae','#ff8ebc','#fff'][i%5]
-   g.translate((p.x+(p.x?-1:1)*p.v*t)*W,H*(p.y-p.dy*t+1.09*t*t));g.rotate(p.t+t*8)
-   g.fillRect(0,0,p.r,p.r*.64*Math.cos(p.t+9*t));g.restore()
-  }
-  partyFrame=requestAnimationFrame(shower)
- }
- if(!reduce)partyFrame=requestAnimationFrame(shower)
- else $('#pop').textContent='✳'
-}
-$('#pop').onclick=()=>{celebrate();setTimeout(()=>$('#plans').scrollIntoView({behavior:reduce?'auto':'smooth'}),reduce?0:1500)}

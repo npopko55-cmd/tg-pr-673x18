@@ -7,7 +7,7 @@ function warmup(){
  warmup.sent=true
  const loader=document.createElement('script')
  loader.src='cloth.js'
- loader.onload=()=>{try{paint=linenRenderer($('#linen'))}catch(e){console.warn(e)}}
+ loader.onload=()=>{try{paint=linenRenderer($('#linen'));reveal(true)}catch(e){console.warn(e)}}
  document.head.append(loader)
 }
 window.addEventListener('load',()=>{if('requestIdleCallback' in window)requestIdleCallback(warmup,{timeout:850});else setTimeout(warmup,250)},{once:true})
@@ -86,9 +86,9 @@ function layout(){
  return {el,name,x,y,rot,d,k:rand()}
  })
  flakes=Array.from({length:phone?95:185},(_,i)=>({x:rand(),y:rand(),a:rand()*7,dx:rand()-.5,dy:rand(),size:rand()*8+5,color:['#ffc63d','#ffe799','#fff7d5','#ea4109','#ff9ac4'][i%5]}))
- if(mode==='idle')draw(0,0,0)
+
 }
-let mode='idle',press,raf,x=.5,p=0,stress=0,elapsed=0,goal=0,speed=0,swipe=0
+let mode='idle',press,x=.5
 function draw(y,s,time,flight=0){
  if(paint&&y<1.17)paint(y,x,s,time)
  if(scene.classList.contains('ready'))cloth.style.transform=''
@@ -130,87 +130,67 @@ function confetti(t){
  c.fillRect(-f.size/2,-1,f.size*(phone?.69:1),Math.cos(a)*f.size*.61);c.restore()
  }
 }
-function track(now){
- if(mode!=='grabbing'&&mode!=='restoring')return
- p+=(goal-p)*.33;stress+=(Math.min(goal*5,.95)-stress)*.3
- draw(p,stress,now*.00025)
- if(mode==='restoring'&&p<.0004){mode='idle';stage.classList.remove('lift');draw(0,0,0);return}
- if(Math.abs(goal-p)>.00025||mode==='restoring')raf=requestAnimationFrame(track)
- else raf=0
+const stage=$('.start'),runway=$('.reveal'),under=$('#week')
+let previous=-1,span
+function reveal(force=false){
+ const u=scrollY>=span-1?1:clamp(scrollY/span)
+ if(!force&&previous===u)return
+ previous=u
+ const done=u>=1
+ mode=done?'playing':u?'moving':'idle'
+ scene.classList.toggle('live',done)
+ pull.disabled=done;under.inert=!done
+ if(done){c.clearRect(0,0,w,h);return}
+ if(!u&&!press)x=.5
+ const bend=reduce?0:Math.sin(Math.PI*u)*.85
+ draw(u*1.14,bend,u,u*1.14)
+ sparkle.style.opacity=String(1-smooth((u-.75)*4))
+ if(u<.5&&under.classList.contains('beat'))stopMusic()
 }
-
-const stage=$('.start')
-function start(e){
- if(!['idle','restoring'].includes(mode)||e.target.closest('header')||scrollY>2||e.isPrimary===false||e.button>0)return
- cancelAnimationFrame(raf);raf=0;mode='grabbing';warmup()
- x=e.clientX/w;press={id:e.pointerId,x:e.clientX,y:e.clientY,last:e.clientY,t:e.timeStamp,target:e.target.closest('#pull')};speed=swipe=goal=0
- if(e.pointerId!=null)scene.setPointerCapture(e.pointerId)
- audio()
+function measure(){
+ layout();span=runway.offsetHeight-stage.offsetHeight;reveal(true)
 }
-function move(e){
- if(mode!=='grabbing'||e.pointerId!==press.id)return
- let delta=e.clientY-press.y
- speed=(e.clientY-press.last)/Math.max(1,e.timeStamp-press.t)
- press.last=e.clientY;press.t=e.timeStamp
- swipe=Math.max(0,delta)
- if(swipe>4)stage.classList.add('lift')
- goal=Math.min(.52,swipe/h*1.03)
- if(!raf)raf=requestAnimationFrame(track)
-}
-function end(e){
- if(mode!=='grabbing'||e.pointerId!==press.id)return
- cancelAnimationFrame(raf);raf=0
- if(e.type==='pointerup'&&(swipe>Math.min(55,h*.062)||swipe>15&&speed>.48||Math.abs(press.last-press.y)<6&&press.target))launch()
- else{goal=0;mode='restoring';raf=requestAnimationFrame(track)}
-}
+function jump(top){scrollTo({top,behavior:reduce?'instant':'smooth'})}
 function launch(){
- if(mode==='flying'||mode==='playing')return
- cancelAnimationFrame(raf);mode='flying';audio()
- stage.classList.add('lift')
- if(enabled)startMusic()
- if(!reduce)rustle()
- const begin=performance.now(),from=p,duration=reduce?120:Math.max(610,900-Math.abs(speed)*72)
- function fly(now){
- const f=Math.max(0,(now-begin)/duration),u=clamp(f*1.58)
- if(f<1.17&&!reduce){
-  draw(from+(1.35-from)*u**1.65,Math.min(1,stress+f*7)*(1-u**2),f,f)
- }else if(mode!=='playing'){
-  mode='playing';scene.classList.add('live');pull.disabled=true;$('#week').inert=false;confetti(f)
- }else confetti(f)
- if(f<2.32&&!reduce)raf=requestAnimationFrame(fly)
- else c.clearRect(0,0,w,h)
- }
- raf=requestAnimationFrame(fly)
+ audio()
+ if(enabled){if(!reduce)rustle();startMusic()}
+ jump(span)
 }
-
-scene.onpointerdown=e=>{if(e.pointerType!=='touch')start(e)}
-scene.onpointermove=e=>{if(e.pointerType!=='touch')move(e)}
-scene.onpointerup=scene.onpointercancel=e=>{if(e.pointerType!=='touch')end(e)}
-let finger=null
+function start(e){
+ if(scrollY>1||e.target.closest('header')||e.isPrimary===false||e.button>0)return
+ press={y:e.clientY,last:e.clientY,x:e.clientX}
+ x=e.clientX/w;warmup()
+}
+function drag(y){
+ press.last=y
+ scrollTo({top:Math.min(h*.57,Math.max(0,y-press.y))*span/(h*.57),behavior:'instant'})
+}
+function release(cancel){
+ if(!press)return
+ const d=press.last-press.y
+ press=null
+ if(d>Math.min(50,h*.064)&&!cancel)launch()
+ else if(d>0)jump(0)
+}
+scene.onpointerdown=e=>{
+ if(e.pointerType==='touch')return
+ start(e);if(press&&!e.target.closest('button'))scene.setPointerCapture(e.pointerId)
+}
+scene.onpointermove=e=>{if(press&&e.pointerType!=='touch'&&e.buttons)drag(e.clientY)}
+scene.onpointerup=scene.onpointercancel=e=>{if(e.pointerType!=='touch')release(e.type==='pointercancel')}
 scene.addEventListener('touchstart',e=>{
- if(e.touches.length!==1||scrollY>2||mode==='playing'||e.target.closest('header'))return
- const t=e.touches[0];finger={x:t.clientX,y:t.clientY,grab:false,target:e.target,t:e.timeStamp}
+ if(e.touches.length===1)start(e.touches[0])
 },{passive:true})
 scene.addEventListener('touchmove',e=>{
- if(!finger)return
- const t=e.touches[0],dy=t.clientY-finger.y
- if(!finger.grab){
-  if(e.touches.length!==1||dy<0||Math.abs(t.clientX-finger.x)>Math.abs(dy)){finger=null;return}
-  if(!e.cancelable){finger=null;return}
-  start({clientX:finger.x,clientY:finger.y,timeStamp:finger.t,target:finger.target});finger.grab=true
- }
- if(e.cancelable)e.preventDefault()
- move({clientX:t.clientX,clientY:t.clientY,timeStamp:e.timeStamp})
+ if(!press)return
+ const t=e.touches[0],dy=t.clientY-press.y
+ if(e.touches.length!==1||!e.cancelable||(!press.active&&(dy<0||Math.abs(t.clientX-press.x)>dy))){press=null;return}
+ e.preventDefault();press.active=true;drag(t.clientY)
 },{passive:false})
-scene.addEventListener('touchend',()=>{if(finger?.grab)end({type:'pointerup'});finger=null})
-scene.addEventListener('touchcancel',()=>{if(finger?.grab)end({type:'cancel'});finger=null})
-pull.onclick=()=>{if(mode==='idle')launch()}
-$('#reset').onclick=()=>{
- stopMusic();cancelAnimationFrame(raf);raf=0;mode='idle';pull.disabled=false
- x=.5;p=stress=goal=0
- scene.classList.remove('live');stage.classList.remove('lift')
- window.scrollTo({top:0,behavior:'instant'});draw(0,0,0)
- if(!reduce)scene.animate([{opacity:.32},{opacity:1}],{duration:280})
-}
-layout()
-addEventListener('resize',()=>{if(w!==scene.clientWidth||h!==scene.clientHeight)layout()})
+scene.addEventListener('touchend',()=>release(false))
+scene.addEventListener('touchcancel',()=>release(true))
+pull.onclick=()=>{if(!scrollY)launch()}
+$('#reset').onclick=()=>{stopMusic();jump(0)}
+measure()
+addEventListener('scroll',()=>reveal(),{passive:true})
+addEventListener('resize',measure)
