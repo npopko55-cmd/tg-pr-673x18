@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="ru"><head>
+<meta name="robots" content="noindex,nofollow">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="preload" as="image" href="media/salad-s.webp" media="(max-width:760px)">
+<meta name="description" content="7 шагательных тренировок с настоящим DJ, около 2000 шагов в каждой. Продлеваем новогоднее веселье, только теперь в спортивном режиме."><link rel="icon" href="logo.svg"><title>Антипохмельный интенсив · Шагай Дома</title>
+<link rel="preload" as="image" href="media/linen-s.webp" media="(max-width:760px)">
+<link rel="preload" href="sofia-cyr.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="scene.css">
+</head>
+<body>
+<div class="start">
+<main id="scene">
+<div class="cloth"><canvas id="linen"></canvas></div>
+<div id="items" aria-hidden="true"></div>
+<div class="title">
+<div class="name">Антипохмельный интенсив</div>
+<h1>Оливье<br><em>доели?</em></h1>
+<p>7 шагательных тренировок с&nbsp;настоящим&nbsp;DJ,<br> около 2000 шагов в&nbsp;каждой.</p>
+</div>
+<header><img src="logo.svg" alt="Шагай дома"><div>3–9 января 2027</div>
+<button id="sound" aria-label="Без звука" aria-pressed="true"><svg viewBox="0 0 24 24"><path d="M3 9h4l5-4v14l-5-4H3Z" fill="currentColor"/><path class="waves" d="M15.5 9q3 3 0 6M18 5.5q6 6.5 0 13"/><path class="off" d="M16 9l6 6m-6 0 6-6"/></svg></button></header>
+<div class="grip"><button id="pull"><span><svg viewBox="0 0 30 30"><path d="M6 7l9 8 9-8M6 15l9 8 9-8"/></svg></span>Потяните скатерть вниз, к себе</button></div>
+<canvas id="spark"></canvas>
+</main>
+<section id="week" class="night">
+<div class="floor"></div><div class="rays"></div>
+<div class="inner">
+<div class="copy">
+<h2>А теперь <br><em>потанцуем!</em></h2>
+<h3>7 зажигательных тренировок с&nbsp;DJ</h3>
+<p>Шагаем, танцуем и&nbsp;подпеваем под новогодние хиты дома, когда удобно вам.</p>
+<p>Около 2000 шагов за&nbsp;15&nbsp;минут. Записи остаются, пропущенную можно пройти позже.</p>
+<a class="cta" href="#trial">Пробная тренировка <b>↓</b></a>
+</div>
+<div class="marquee">
+<button id="seven" aria-label="Включить музыку" aria-pressed="false">
+<picture><source media="(max-width:760px)" srcset="media/seven-s.webp"><img src="media/seven.webp" fetchpriority="low" alt="7"></picture>
+</button>
+<button id="listen"><i>▶</i><span>Включить музыку</span></button>
+</div></div>
+<button id="reset" aria-label="Вернуть скатерть на стол">↶</button>
+</section>
+</div>
+<section id="trial" class="night">
+<div class="inner">
+<div class="copy"><h2>Пробная <br><em>тренировка</em></h2>
+<p>Одна тренировка интенсива целиком, с&nbsp;тренером и&nbsp;DJ. Её можно пройти прямо сейчас и&nbsp;понять, ваш ли это формат.</p>
+<a class="cta" href="#plans">Хочу так все 7 дней <b>↓</b></a></div>
+<div class="clapper">
+<div class="slate">
+<div class="stick"></div><div class="hinge"></div>
+<div class="screen"><video preload="none" playsinline aria-label="Пробная тренировка"></video>
+<button id="play" aria-label="Пробная тренировка"><img width="960" height="540" data-src="poster.webp" alt=""><span>▶</span></button></div>
+<div class="controls"><button id="pause" aria-label="Пуск">▶</button><input id="seek" type="range" min="0" max="930" value="0" aria-label="Перемотка"><time>0:00 / 15:29</time><button id="mute" aria-label="Без звука">♫</button><button id="expand" aria-label="На весь экран">⛶</button></div>
+</div></div></div>
+</section>
+<section id="kit">
+<div class="inner">
+<div class="copy"><h3>Бонус</h3><h2>Антиотёчная<br><em>аптечка</em></h2>
+<p>Подборка для утра после застолья. Аптечка остаётся у&nbsp;вас, открывать её можно в&nbsp;любой день.</p>
+<div class="contents">
+<button>7 зарядок с Димой</button>
+<button>Фейс-йога и тейпирование с Валерией</button>
+<button>Тейпы и патчи под глаза</button>
+<button>7 безалкогольных напитков</button>
+</div></div>
+<div class="unpack">
+<div class="case"><img data-src="open.webp" alt=""><div class="halo"></div><img class="lid" data-src="lid.webp" alt="">
+<button id="open" aria-expanded="false">Открыть аптечку <b>+</b></button>
+</div>
+<p id="benefit" aria-live="polite"></p>
+</div></div>
+</section>
+<section id="plans">
+<div class="inner">
+<div class="copy"><h2>Выберите<br><em>абонемент</em></h2>
+<p>Интенсив входит в&nbsp;абонемент клуба «Шагай дома», доплачивать за&nbsp;него не&nbsp;нужно.</p>
+<p class="note">Новым участникам — интенсив и&nbsp;полный доступ в&nbsp;клуб на&nbsp;выбранный срок: 400+ шагательных тренировок и&nbsp;25&nbsp;программ.</p>
+<div class="periods">
+<button>1 месяц <span>1 800 ₽</span></button>
+<button>3 месяца <span>3 400 ₽</span></button>
+<button>6 месяцев <span>4 600 ₽</span></button>
+<button>1 год <span>6 400 ₽</span></button>
+<button>С действующим абонементом <span>Бесплатно</span></button>
+</div></div>
+<div class="till">
+<img class="printer" data-src="printer.webp" alt="">
+<div class="slot"><div class="receipt">
+<img src="logo.svg" alt="Шагай дома">
+<strong>Антипохмельный интенсив</strong>
+<div>3–9 января 2027</div>
+<div class="bill"><span id="term"></span><output></output></div>
+<div class="barcode"></div>
+<button id="buy" class="cta">Купить</button>
+</div></div>
+</div></div>
+<dialog><button aria-label="×" id="close">×</button><h3></h3><p>Это демоверсия: оплата отключена, деньги не&nbsp;спишем.</p></dialog>
+</section>
+<section id="finish">
+<canvas id="shower"></canvas>
+<img class="pine p1" data-src="spruce.webp" alt=""><img class="pine p2" data-src="spruce.webp" alt="">
+<img class="orb o1" data-src="bauble.webp" alt=""><img class="orb o2" data-src="bauble.webp" alt="">
+<img class="cannon left" data-src="popper.webp" alt=""><img class="cannon right" data-src="popper.webp" alt="">
+<div class="ending"><img src="logo.svg" alt="Шагай дома">
+<h2>Не заканчиваем<br>праздник.<br><em>Меняем его формат!</em></h2>
+<p>Семь дней движения, музыки, заботы о&nbsp;себе и&nbsp;душевного общения. Празднуйте в&nbsp;своём ритме вместе с&nbsp;«Шагай дома»!</p>
+<button class="cta" id="pop">Хочу продолжения праздника <b>✳</b></button>
+</div></section>
+<script src="main.js"></script><script src="show.js"></script>
+</body></html>
