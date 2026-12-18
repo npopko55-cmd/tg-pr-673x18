@@ -103,8 +103,8 @@ for(const garland of all('.festoon')){
   garland.append(lamp)
  }
 }
-const course=$('.course'),caseBox=$('.unpack'),opener=$('#open'),cards=all('.explain article'),pieces=all('.piece')
-let stepSize,firstStep,active=-2,scrollIndex=-2
+const course=$('.course'),caseBox=$('.unpack'),opener=$('#open'),cards=all('.folder'),pieces=all('.tab')
+let stepSize,firstStep,active=-3,scrollIndex=-3
 function goCard(i){jump(firstStep+stepSize*(i+1))}
 const dots=cards.map((card,i)=>{
  const b=document.createElement('button')
@@ -118,31 +118,30 @@ function highlight(index){
  if(index===active)return
  active=index
  cards.forEach((card,i)=>{
+  card.style.setProperty('--row',index<0?i:i+(i<index?1:0))
   card.classList.toggle('current',i===index)
+  card.querySelector('.paper').ariaHidden=String(i!==index)
   dots[i].ariaPressed=pieces[i].ariaPressed=String(i===index)
  })
 }
 function unpack(){
- const index=Math.max(-1,Math.min(3,Math.floor((scrollY-firstStep)/stepSize+.45)-1))
+ const t=(scrollY-firstStep)/stepSize
+ const index=t<.18?-2:t<.78?-1:Math.min(3,Math.floor(t+.22)-1)
  if(index===scrollIndex)return
  scrollIndex=index
- caseBox.classList.toggle('unsealed',index>=0)
- opener.inert=index>=0
- $('.compartments').inert=index<0
+ caseBox.classList.toggle('unsealed',index>=-1)
+ caseBox.classList.toggle('reading',index>=0)
+ opener.inert=index>=-1
+ $('.files').inert=index< -1
  highlight(index)
 }
-pieces.forEach((button,i)=>{
- button.onpointermove=e=>{if(e.pointerType==='mouse'&&scrollIndex>=0)highlight(i)}
- button.onfocus=()=>highlight(i)
- button.onclick=()=>{highlight(i);goCard(i)}
-})
-$('.compartments').onpointerleave=()=>highlight(scrollIndex)
+pieces.forEach((button,i)=>button.onclick=()=>goCard(i))
 function measureKit(){
  firstStep=course.getBoundingClientRect().top+scrollY
  stepSize=(course.offsetHeight-$('#kit').offsetHeight)/4.5
  unpack()
 }
-opener.onclick=()=>goCard(0)
+opener.onclick=()=>jump(firstStep+stepSize*.46)
 measureKit()
 const sizeWatcher=new ResizeObserver(rows=>{
  for(const {target} of rows){
