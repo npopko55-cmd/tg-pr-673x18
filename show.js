@@ -103,8 +103,8 @@ for(const garland of all('.festoon')){
   garland.append(lamp)
  }
 }
-const course=$('.course'),caseBox=$('.unpack'),opener=$('#open'),cards=all('.deck article')
-let stepSize,firstStep,active=-2
+const course=$('.course'),caseBox=$('.unpack'),opener=$('#open'),cards=all('.explain article'),pieces=all('.piece')
+let stepSize,firstStep,active=-2,scrollIndex=-2
 function goCard(i){jump(firstStep+stepSize*(i+1))}
 const dots=cards.map((card,i)=>{
  const b=document.createElement('button')
@@ -114,19 +114,29 @@ const dots=cards.map((card,i)=>{
  $('.contents').append(b)
  return b
 })
-function unpack(){
- const index=Math.max(-1,Math.min(3,Math.floor((scrollY-firstStep)/stepSize+.45)-1))
+function highlight(index){
  if(index===active)return
  active=index
- caseBox.classList.toggle('unsealed',index>=0)
- opener.inert=index>=0
  cards.forEach((card,i)=>{
   card.classList.toggle('current',i===index)
-  card.classList.toggle('past',i<index)
-  card.ariaHidden=String(i!==index)
-  dots[i].ariaPressed=String(i===index)
+  dots[i].ariaPressed=pieces[i].ariaPressed=String(i===index)
  })
 }
+function unpack(){
+ const index=Math.max(-1,Math.min(3,Math.floor((scrollY-firstStep)/stepSize+.45)-1))
+ if(index===scrollIndex)return
+ scrollIndex=index
+ caseBox.classList.toggle('unsealed',index>=0)
+ opener.inert=index>=0
+ $('.compartments').inert=index<0
+ highlight(index)
+}
+pieces.forEach((button,i)=>{
+ button.onpointermove=e=>{if(e.pointerType==='mouse'&&scrollIndex>=0)highlight(i)}
+ button.onfocus=()=>highlight(i)
+ button.onclick=()=>{highlight(i);goCard(i)}
+})
+$('.compartments').onpointerleave=()=>highlight(scrollIndex)
 function measureKit(){
  firstStep=course.getBoundingClientRect().top+scrollY
  stepSize=(course.offsetHeight-$('#kit').offsetHeight)/4.5
@@ -134,23 +144,54 @@ function measureKit(){
 }
 opener.onclick=()=>goCard(0)
 measureKit()
-new ResizeObserver(measureKit).observe(document.body)
+const sizeWatcher=new ResizeObserver(rows=>{
+ for(const {target} of rows){
+  if(target.matches('.hold>section'))target.style.setProperty('--pin',Math.min(0,innerHeight-target.offsetHeight)+'px')
+ }
+ measureKit()
+})
+sizeWatcher.observe(document.body)
+all('.hold>section').forEach(section=>sizeWatcher.observe(section))
 addEventListener('resize',measureKit)
 addEventListener('scroll',unpack,{passive:true})
+
+// Two sheets travel in one direction, with a single pending selection during a feed.
 const periods=all('.opt input'),receipt=$('.receipt')
-function printPass(i,init=false){
- const option=periods[i].closest('label')
- $('#term').textContent=option.querySelector('b').textContent.split(' +')[0]
- $('output').textContent=option.querySelector('.opt__p').textContent
- if(init||reduce)return
- audio()
- for(let n=0;n<9;n++)ring(ctx.currentTime+n*.056,290+(n%3)*63,.038,.045)
- receipt.getAnimations().forEach(a=>a.cancel())
- receipt.animate([{transform:'translateY(-98%)'},{transform:'translateY(-47%)',offset:.46},{transform:'translateY(-48%)',offset:.59},{transform:'translateY(0)'}],{duration:570,easing:'ease-out'})
+const plans=periods.map(b=>{
+ const option=b.closest('label')
+ return [option.querySelector('b').textContent.split(' +')[0],option.querySelector('.opt__p').textContent]
+})
+let selected=periods.findIndex(b=>b.checked),printed=selected,feeding=false
+function fillReceipt(i){
+ $('#term').textContent=plans[i][0]
+ receipt.querySelector('output').textContent=plans[i][1]
 }
-periods.forEach((b,i)=>b.onchange=()=>printPass(i))
-printPass(periods.findIndex(b=>b.checked),true)
+fillReceipt(selected)
+async function feed(){
+ if(feeding||printed===selected)return
+ feeding=true
+ const old=receipt.cloneNode(true)
+ old.querySelector('#term').removeAttribute('id')
+ old.ariaHidden='true';old.classList.add('previous')
+ receipt.before(old)
+ printed=selected
+ fillReceipt(printed)
+ const motion={duration:520,easing:'cubic-bezier(.33,.04,.22,1)',fill:'forwards'}
+ const out=old.animate([{transform:'translate3d(0,0,0)',opacity:1},{transform:'translate3d(0,18%,0)',opacity:0}],{...motion,duration:185})
+ const incoming=receipt.animate([{transform:'translate3d(0,-100%,0)'},{transform:'translate3d(0,0,0)'}],motion)
+ if(enabled&&ctx)for(let n=0;n<7;n++)ring(ctx.currentTime+n*.056,290+(n%3)*63,.038,.045)
+ await incoming.finished
+ old.remove();out.cancel();incoming.cancel()
+ feeding=false
+ if(printed!==selected)feed()
+}
+periods.forEach((b,i)=>b.onchange=()=>{
+ selected=i
+ if(reduce){printed=i;fillReceipt(i);return}
+ if(enabled)audio()
+ feed()
+})
 function preview(message){$('dialog h3').textContent=message;$('dialog').showModal()}
-$('#buy').onclick=()=>preview($('#term').textContent+' · '+$('output').textContent)
+$('#buy').onclick=()=>preview(plans[selected].join(' · '))
 $('#member').onclick=()=>preview($('.tar__l p').textContent)
 $('#close').onclick=()=>$('dialog').close()

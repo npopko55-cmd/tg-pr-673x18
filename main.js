@@ -131,12 +131,22 @@ function confetti(t){
  }
 }
 const stage=$('.start'),runway=$('.reveal'),under=$('#week')
-let previous=-1,span
+let previous=-1,span,clothFrame=0,lastPaint=0
 function reveal(force=false){
- const u=scrollY>=span-1?1:clamp(scrollY/span)
+ // Smooth the drawn cloth only. Native scrolling and trackpad momentum stay untouched.
+ const target=scrollY>=span-1?1:clamp(scrollY/span)
+ let u=target
+ if(clothFrame)cancelAnimationFrame(clothFrame)
+ clothFrame=0
+ const now=performance.now(),dt=Math.max(1,Math.min(24,now-lastPaint))
+ if(!force&&!reduce&&!press&&w>760&&Math.abs(target-previous)>.0009&&scrollY<runway.offsetHeight){
+  u=previous+(target-previous)*(1-Math.exp(-dt/45))
+  clothFrame=requestAnimationFrame(()=>reveal())
+ }
+ lastPaint=now
  if(!force&&previous===u)return
  previous=u
- const done=u>=1
+ const done=u>=.97 // Enable the revealed controls as soon as the cloth clears the viewport.
  mode=done?'playing':u?'moving':'idle'
  scene.classList.toggle('live',done)
  pull.disabled=done;under.inert=!done
@@ -148,7 +158,7 @@ function reveal(force=false){
  if(u<.5&&under.classList.contains('beat'))stopMusic()
 }
 function measure(){
- layout();span=runway.offsetHeight-stage.offsetHeight;reveal(true)
+ layout();span=(runway.offsetHeight-stage.offsetHeight)*parseFloat(getComputedStyle(runway).getPropertyValue("--pull-fraction"));reveal(true)
 }
 function jump(top){scrollTo({top,behavior:reduce?'instant':'smooth'})}
 function launch(){
