@@ -192,3 +192,24 @@ function preview(message){$('dialog h3').textContent=message;$('dialog').showMod
 $('#buy').onclick=()=>preview(plans[selected])
 
 $('#close').onclick=()=>$('dialog').close()
+
+// Keep campaign attribution on the member link, including middle-click.
+function withUtm(href){
+ const target=new URL(href)
+ const incoming=new URLSearchParams(location.search)
+ const tags=[...incoming].filter(([key,value])=>key.startsWith('utm_')&&value)
+ const storageKey='tg-pr-673x18:member-utm'
+ try{
+  if(tags.length)localStorage.setItem(storageKey,JSON.stringify({time:Date.now(),tags}))
+  else{
+   const saved=JSON.parse(localStorage.getItem(storageKey))
+   if(saved&&Date.now()-saved.time<30*86400000)tags.push(...saved.tags)
+  }
+ }catch{}
+ for(const [key,value] of tags){
+  if(key.startsWith('utm_')&&!target.searchParams.has(key))target.searchParams.set(key,value)
+ }
+ return target.href
+}
+const memberLink=$('#member')
+memberLink.href=withUtm(memberLink.href)
