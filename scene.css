@@ -471,3 +471,9 @@ dialog p{margin:1em 0;width:100%}
  #kit .copy h3{margin-bottom:.4em}
  #kit .intro p{margin-block:1svh}
 }
+
+.tar__r{align-self:center}
+.opts{gap:14px;margin:22px 0}
+.opt{padding:clamp(18px,2.1vw,32px) clamp(12px,1.3vw,20px);font-size:clamp(16px,1.55vw,24px)}
+.opt:has(:checked) .opt__t{color:var(--red)}
+.bill output{font-size:6.4cqw;padding-block:2%}

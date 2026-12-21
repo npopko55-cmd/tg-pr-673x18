@@ -14,7 +14,7 @@ window.addEventListener('load',()=>{if('requestIdleCallback' in window)requestId
 const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches
 let w,h,phone,objects=[],flakes=[],seed=349
 const rand=()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296),clamp=x=>Math.min(1,Math.max(0,x)),smooth=x=>clamp(x)**2*(3-2*clamp(x))
-let ctx,bus,level,enabled=true
+let ctx,bus,level,enabled=false
 function audio(){
  if(!ctx){
  ctx=new AudioContext()
@@ -162,8 +162,7 @@ function measure(){
 }
 function jump(top){scrollTo({top,behavior:reduce?'instant':'smooth'})}
 function launch(){
- audio()
- if(enabled){if(!reduce)rustle();startMusic()}
+ if(enabled&&!reduce)rustle()
  jump(span)
 }
 function start(e){

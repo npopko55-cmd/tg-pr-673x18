@@ -75,13 +75,12 @@ function effect(hz){
 }
 const seek=$('#seek'),clapper=$('.clapper'),stamp=t=>Math.floor(t/60)+':'+String(Math.floor(t%60)).padStart(2,'0')
 function playTrial(){
- audio();stopMusic()
+ stopMusic()
  if(!video.hasAttribute('src')){
+  video.muted=true
   video.src='media/lesson.mp4?v=4mov'
   clapper.classList.add('running')
-  ring(ctx.currentTime+.21,367,.18,.11)
  }
- if(!enabled)sound.click()
  video.play().catch(()=>{if(video.error)clapper.classList.remove('running')})
 }
 $('#play').onclick=playTrial
@@ -159,12 +158,12 @@ addEventListener('scroll',unpack,{passive:true})
 const periods=all('.opt input'),receipt=$('.receipt')
 const plans=periods.map(b=>{
  const option=b.closest('label')
- return [option.querySelector('b').textContent.split(' +')[0],option.querySelector('.opt__p').textContent]
+ return [option.querySelector('b').textContent.split(' +')[0]]
 })
 let selected=periods.findIndex(b=>b.checked),printed=selected,feeding=false
 function fillReceipt(i){
  $('#term').textContent=plans[i][0]
- receipt.querySelector('output').textContent=plans[i][1]
+
 }
 fillReceipt(selected)
 async function feed(){
@@ -193,5 +192,5 @@ periods.forEach((b,i)=>b.onchange=()=>{
 })
 function preview(message){$('dialog h3').textContent=message;$('dialog').showModal()}
 $('#buy').onclick=()=>preview(plans[selected].join(' · '))
-$('#member').onclick=()=>preview($('.tar__l p').textContent)
+
 $('#close').onclick=()=>$('dialog').close()
