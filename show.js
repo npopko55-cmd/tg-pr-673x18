@@ -156,13 +156,10 @@ addEventListener('scroll',unpack,{passive:true})
 
 // Two sheets travel in one direction, with a single pending selection during a feed.
 const periods=all('.opt input'),receipt=$('.receipt')
-const plans=periods.map(b=>{
- const option=b.closest('label')
- return [option.querySelector('b').textContent.split(' +')[0]]
-})
+const plans=periods.map(b=>b.dataset.period)
 let selected=periods.findIndex(b=>b.checked),printed=selected,feeding=false
 function fillReceipt(i){
- $('#term').textContent=plans[i][0]
+ $('#term').textContent=plans[i]
 
 }
 fillReceipt(selected)
@@ -191,6 +188,6 @@ periods.forEach((b,i)=>b.onchange=()=>{
  feed()
 })
 function preview(message){$('dialog h3').textContent=message;$('dialog').showModal()}
-$('#buy').onclick=()=>preview(plans[selected].join(' · '))
+$('#buy').onclick=()=>preview(plans[selected])
 
 $('#close').onclick=()=>$('dialog').close()
