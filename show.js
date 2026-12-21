@@ -77,7 +77,7 @@ const seek=$('#seek'),clapper=$('.clapper'),stamp=t=>Math.floor(t/60)+':'+String
 function playTrial(){
  audio();stopMusic()
  if(!video.hasAttribute('src')){
-  video.src='media/lesson.mp4'
+  video.src='media/lesson.mp4?v=4mov'
   clapper.classList.add('running')
   ring(ctx.currentTime+.21,367,.18,.11)
  }
