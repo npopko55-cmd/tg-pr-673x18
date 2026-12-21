@@ -160,6 +160,7 @@ const plans=periods.map(b=>b.dataset.period)
 let selected=periods.findIndex(b=>b.checked),printed=selected,feeding=false
 function fillReceipt(i){
  $('#term').textContent=plans[i]
+ receipt.querySelector('.total').textContent=periods[i].closest('label').querySelector('.plan-price strong').textContent
 
 }
 fillReceipt(selected)
