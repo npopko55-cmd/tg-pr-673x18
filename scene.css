@@ -543,10 +543,6 @@ dialog p{margin:1em 0;width:100%}
 .opt__t{min-width:0;flex:1 1 auto}
 .opt__t b,.opt__t small,.club li,.club p,#member{overflow-wrap:break-word}
 #plans .tar{grid-template-columns:minmax(0,46fr) minmax(0,54fr)}
-@media(min-width:761px){
-#kit .inner{grid-template-columns:minmax(0,37fr) minmax(0,60fr)}
-#trial .inner{grid-template-columns:minmax(0,37fr) minmax(0,58fr)}
-}
 @media(min-width:761px) and (max-width:1199px){
 #plans .tar{grid-template-columns:minmax(0,1fr);width:min(100%,820px);gap:12px}
 #plans .tar__l{display:grid;grid-template-columns:minmax(0,58fr) minmax(0,42fr);align-items:center;gap:10px;padding:14px 14px 0}
