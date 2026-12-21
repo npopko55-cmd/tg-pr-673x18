@@ -286,7 +286,7 @@ dialog p{margin:1em 0;width:100%}
 .tar__n b,.tar__inc b,.opt__p{font-family:Sofia,Onest,Arial,sans-serif;font-style:italic;font-weight:900;line-height:1;white-space:nowrap}
 .tar__r{min-width:0}
 .btn,#buy{width:100%;padding:16px;border-radius:32px;font-size:18px;font-weight:700;line-height:1.2}
-#member{background:var(--gold);margin-top:10px;font-size:16px;text-wrap:balance}
+#member{display:block;text-align:center;color:var(--ink);background:var(--gold);margin-top:10px;font-size:16px;text-wrap:balance}
 .till{width:min(78%,345px);margin:0 auto 45px;aspect-ratio:.96}
 .receipt:after{background:linear-gradient(45deg,#c22a0e 33%,transparent 34%),linear-gradient(-45deg,#c22a0e 33%,transparent 34%);background-size:3cqw 3cqw}
 .ending a{border:none}
